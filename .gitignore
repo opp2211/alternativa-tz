@@ -1,0 +1,21 @@
+# Gradle
+.gradle/
+.kotlin/
+/server/build/
+/server/out/
+
+# IDE
+.idea/
+*.iml
+.vs/
+.vscode/
+
+# Logs
+*.log
+
+# Build artifacts
+/builds/
+
+# Operating system
+.DS_Store
+Thumbs.db
