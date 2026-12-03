@@ -1,0 +1,36 @@
+name: Deploy Kotlin server
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'kotlin-server/**'
+      - '.github/workflows/deploy.yml'
+
+permissions: {}
+concurrency: deploy-master
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy over SSH
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          umask 077
+          printf '%s\n' "$VPS_SSH_KEY" > "$RUNNER_TEMP/vps_key"
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > "$RUNNER_TEMP/vps_known_hosts"
+          ssh -i "$RUNNER_TEMP/vps_key" -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            -o "UserKnownHostsFile=$RUNNER_TEMP/vps_known_hosts" \
+            "$VPS_USER@$VPS_HOST" 'bash -se' <<'DEPLOY'
+          cd "$HOME/alternativa-tz/kotlin-server"
+          git pull --ff-only
+          sudo -n docker build -t kotlin-server:local .
+          sudo -n docker stop kotlin-server
+          sudo -n docker rm kotlin-server
+          sudo -n docker run -d --name kotlin-server --restart unless-stopped -p 127.0.0.1:8080:8080 kotlin-server:local
+          DEPLOY

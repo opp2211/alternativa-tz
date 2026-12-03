@@ -1,4 +1,5 @@
 plugins {
+    application
     kotlin("jvm") version "2.2.21"
     kotlin("plugin.serialization") version "2.2.21"
 }
@@ -27,4 +28,9 @@ kotlin {
 
 tasks.test {
     useJUnitPlatform()
+}
+
+application {
+    applicationName = "alternativa-tz-server"
+    mainClass.set("ru.maltsev.MainKt")
 }
