@@ -29,6 +29,8 @@ fun main() {
         port = 8080
     ) {
         install(WebSockets) {
+            pingPeriodMillis = 10_000L
+            timeoutMillis = 10_000L
             maxFrameSize = 4096L
         }
 
